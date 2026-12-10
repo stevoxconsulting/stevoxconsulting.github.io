@@ -1,0 +1,16 @@
+import {esc} from './ui.js';
+import {fingerprint} from './generator.js';
+export {esc};
+export const rngList=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+export const seal=s=>({...s,fingerprint:fingerprint(s)});
+export const btn=(label,action,value='',opt={})=>`<button type="button" class="${opt.cls||''}" data-do="${esc(action)}" data-v="${esc(value)}" ${opt.disabled?'disabled':''} ${opt.pressed===undefined?'':`aria-pressed="${!!opt.pressed}"`}>${esc(label)}</button>`;
+export const note=s=>`<div class="game-note" role="status">${esc(s||'')}</div>`;
+export const svg=(body,box='0 0 600 220',label='Game board')=>`<svg class="game-svg" viewBox="${box}" role="group" aria-label="${esc(label)}">${body}</svg>`;
+export const hit=(body,act,v,label,cls='')=>`<g class="svg-hit ${cls}" role="button" tabindex="0" data-do="${esc(act)}" data-v="${esc(v)}" aria-label="${esc(label)}">${body}</g>`;
+export const rect=(x,y,w,h,cls='',rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}"/>`;
+export const text=(x,y,t,cls='',anchor='start')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${esc(t)}</text>`;
+export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+export const sum=a=>a.reduce((a,b)=>a+b,0);
+export const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+export const signed=n=>(n>=0?'+':'−')+Math.abs(n).toLocaleString('en-US');
