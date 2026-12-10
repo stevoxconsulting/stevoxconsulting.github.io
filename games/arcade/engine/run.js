@@ -1,0 +1,16 @@
+import {freshSeed,dailySeed,hash,mulberry32} from './rng.js';
+import {TIERS,tierFor} from './difficulty.js';
+import {generateVerified,history,remember,store} from './generator.js';
+const key=g=>'soa.run.'+g;
+export class Run{
+ constructor(spec){this.spec=spec;this.state=null;}
+ start({mode='practice',seed,day}={}){const g=this.spec.id;const explicit=seed!==undefined||mode==='daily';let attempts=0;let cases,usedSeed;do{usedSeed=(seed??(mode==='daily'?dailySeed(g,day):freshSeed()))>>>0;const total=mode==='daily'?3:8;const reject=explicit?[]:history(g);cases=[];try{for(let i=0;i<total;i++){const s=generateVerified({seed:usedSeed,round:i,tier:tierFor(i,total),build:this.spec.build,verify:this.spec.verify,reject:[...reject,...cases.map(c=>c.fingerprint)]});const rng=mulberry32(hash(s.fingerprint+'bonus'));s.bonus=rng()<.14?'surge':null;cases.push(s);}break;}catch(e){if(explicit||++attempts>=10)throw e;}}while(true);if(!explicit)remember(g,cases.map(c=>c.fingerprint));this.state={version:1,game:g,mode,seed:usedSeed,id:`${g}:${mode}:${usedSeed}:${cases.length}`,cases,index:0,results:[],score:0,combo:0,probed:[],selected:null,fault:'',elapsed:0,phase:'play',paused:false};this.save();return this.state;}
+ resume(){const s=store.get(key(this.spec.id),null);if(!s||s.version!==1||!Array.isArray(s.cases)||s.phase==='finished')return false;this.state=s;return true;}
+ save(){if(this.state)store.set(key(this.spec.id),this.state);}
+ get current(){return this.state.cases[this.state.index];}
+ tick(ms){if(this.state.phase==='play'&&!this.state.paused)this.state.elapsed+=ms;}
+ probe(id){if(this.state.phase!=='play'||this.state.paused)return;this.state.selected=id;if(!this.state.probed.includes(id))this.state.probed.push(id);this.save();}
+ declare(node,fault){const s=this.state,c=this.current;if(s.phase!=='play'||s.paused||!s.probed.includes(node)||!fault)return null;const correct=node===c.root&&fault===c.fault;const nodeCorrect=node===c.root;const combo=correct?Math.min(3,1+s.combo*.25):1;const speed=correct?Math.max(0,Math.round(120-s.elapsed/1000*2)):0;const efficiency=correct?Math.max(0,80+20*(c.par-s.probed.length))*(c.bonus?2:1):0;const points=Math.round((correct?(200+speed+efficiency)*combo:nodeCorrect?40:0)*TIERS[c.tier].mult);s.score=Math.max(0,s.score+points-(correct?0:35));s.combo=correct?s.combo+1:0;const r={correct,nodeCorrect,node,fault,root:c.root,expected:c.fault,probes:s.probed.length,par:c.par,elapsed:Math.round(s.elapsed/1000),points:correct?points:points-35,tier:c.tier};s.results.push(r);s.phase='feedback';this.save();return r;}
+ next(){const s=this.state;if(s.phase!=='feedback')return;if(s.index+1===s.cases.length){s.phase='finished';}else{s.index++;s.phase='play';s.elapsed=0;s.probed=[];s.selected=null;s.fault='';}this.save();}
+ result(){const s=this.state,correct=s.results.filter(r=>r.correct).length,probes=s.results.reduce((a,r)=>a+r.probes,0),par=s.results.reduce((a,r)=>a+r.par,0);const stars=s.results.length===s.cases.length?(probes<=par&&correct>=s.cases.length-1?3:probes<=par&&correct>=Math.ceil(s.cases.length*.75)?2:1):0;return {id:s.id,game:s.game,service:this.spec.service,seed:s.seed,mode:s.mode,score:s.score,stars,correct,total:s.cases.length,accuracy:correct/s.cases.length,probes,par,tier:s.cases.at(-1).tier,results:s.results,version:1};}
+}
