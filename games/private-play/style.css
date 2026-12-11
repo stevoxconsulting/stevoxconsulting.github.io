@@ -12,3 +12,137 @@ body[data-game=ludo] .board-wrap{display:flex;flex-direction:column;gap:10px}bod
 
 /* Keep a large board and the two dice together in the desktop viewport when possible. */
 @media(min-width:761px){body[data-game=ludo] .board-wrap{align-items:center}body[data-game=ludo] .ludo-board,body[data-game=ludo] .scoreboard,body[data-game=ludo] .ludo-controls{width:min(100%,900px,max(520px,calc(100dvh - 260px)));max-width:100%}body[data-game=ludo] .ludo-controls{padding:10px;gap:9px}body[data-game=ludo] .pieces{display:none}}.challenge-result>.button{margin-top:12px}.challenge-result{scroll-margin-top:12px}
+
+/* Smooth pointer movement: transform-only, no animated SVG filters. */
+body[data-game=ludo] .ludo-board .token.legal{animation:none!important;filter:none!important;transition:none!important;cursor:grab}
+body[data-game=ludo] .ludo-board .token.legal:focus-visible{filter:none!important;outline:none}
+body[data-game=ludo] .ludo-board .token.legal:focus-visible>circle:nth-child(2){stroke:#102b45;stroke-width:.14}
+body[data-game=ludo] .ludo-board .drag-origin{opacity:.35}
+.smooth-ghost{left:0;top:0;will-change:transform;contain:layout paint;transition:none!important;pointer-events:none}
+.token-ghost.smooth-ghost{box-shadow:none;border:1.5px solid white;text-shadow:none}
+/* Scrabble: full viewport active table, independent of the lobby. */
+body[data-game=scrabble]:has(#app .scrabble-table){height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
+body[data-game=scrabble]:has(#app .scrabble-table) header{width:100%;max-width:1800px;flex:0 0 auto;padding:5px 16px;min-height:28px}
+body[data-game=scrabble]:has(#app .scrabble-table) header span{font-size:.86rem}
+body[data-game=scrabble]:has(#app .scrabble-table) main{width:100%;max-width:1800px;min-height:0;flex:1 1 0;display:flex;flex-direction:column;padding:6px 14px 8px}
+body[data-game=scrabble] #app:has(.scrabble-table){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:5px}
+body[data-game=scrabble] #app>.game-head{flex:0 0 auto;margin:0;align-items:center;gap:6px}
+body[data-game=scrabble] #app>.game-head h1{font-size:1.5rem;line-height:1.1}
+body[data-game=scrabble] #app>.game-head .kicker{font-size:.61rem;letter-spacing:.07em}
+body[data-game=scrabble] #app>.game-head .actions{gap:4px;flex-wrap:nowrap}
+body[data-game=scrabble] #app>.game-head .button,body[data-game=scrabble] #app>.panel .button{min-height:30px;padding:5px 8px;font-size:.72rem;white-space:nowrap}
+body[data-game=scrabble] #app>.panel{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0!important;padding:3px 0!important}
+body[data-game=scrabble] #app>.panel p{margin:0;font-size:.72rem;line-height:1.25}
+body[data-game=scrabble] #app>.panel .invite{flex-basis:100%;padding:4px;max-height:2.8em;overflow:auto}
+body[data-game=scrabble] #app>.panel .actions{gap:4px}
+body[data-game=scrabble] #app .scrabble-table{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,340px);grid-template-rows:auto auto auto minmax(0,1fr);gap:8px 16px;align-items:stretch;position:relative}
+.scrabble-table .board-wrap{grid-column:1;grid-row:1/5;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;gap:3px}
+.scrabble-surface{flex:1 1 0;min-height:0;min-width:0;width:100%;container-type:size;display:grid;place-items:center}
+.scrabble-table .word-board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;max-height:none;aspect-ratio:1;grid-template-rows:repeat(15,minmax(0,1fr));padding:3px;border-width:3px;gap:1px;box-shadow:none;touch-action:none}
+.scrabble-table .cell{aspect-ratio:auto;font-size:clamp(5px,1.55cqmin,12px)}
+.scrabble-table .cell.center{font-size:clamp(10px,3cqmin,20px)}
+.scrabble-table .cell.tile{font-size:clamp(10px,4.2cqmin,30px)}
+.scrabble-table .legend{flex:0 0 auto;gap:7px;font-size:.66rem;margin:0;line-height:1.1}
+.scrabble-table .legend i{width:9px;height:9px}
+.scrabble-table .rack-area{flex:0 0 auto;width:100%;max-width:475px;min-height:0}
+.scrabble-table .rack-caption{margin:1px 0 3px;font-size:.72rem;line-height:1.1}
+.scrabble-table .rack{margin:0 auto;width:100%;max-width:430px;gap:4px;grid-auto-rows:minmax(0,1fr);padding:0 3px 3px}
+.scrabble-table .rack button{width:100%;height:auto;max-height:52px;aspect-ratio:1;min-height:0;font-size:clamp(18px,3vw,30px)}
+.scrabble-scores{grid-column:2;grid-row:1;min-width:0}
+.scrabble-table .scoreboard{margin:0;gap:5px}
+.scrabble-table .score{padding:6px 8px;line-height:1.2;font-size:.8rem}
+.scrabble-table .score strong{font-size:1.5rem;line-height:1;margin:3px 0}
+.scrabble-table .score .provisional{font-size:.69rem}
+.scrabble-controls{grid-column:2;grid-row:2;min-width:0;display:grid;gap:4px;align-content:start}
+.scrabble-controls .turn{font-size:1rem;line-height:1.15}
+.scrabble-controls .word-controls{gap:5px}
+.scrabble-controls .muted,.scrabble-controls small{font-size:.75rem;line-height:1.25}
+.scrabble-controls .word-actions,.scrabble-controls .actions{gap:5px}
+.scrabble-controls .button,.scrabble-extras .button{min-height:35px;padding:6px 9px;font-size:.79rem}
+.scrabble-controls .panel{padding:4px 0;border:0}
+.scrabble-controls .panel p{margin:3px 0;line-height:1.3}
+.scrabble-controls .status{min-height:0;font-size:.76rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.scrabble-controls .status:empty{display:none}
+.scrabble-extras{grid-column:2;grid-row:3;min-width:0;display:flex;align-content:start;flex-direction:column;gap:4px}
+.scrabble-extras details{position:relative;font-size:.75rem;padding:3px 0;border-top:1px solid var(--line)}
+.scrabble-extras details p,.scrabble-extras .history{margin:0;font-size:.76rem;line-height:1.4}
+.scrabble-extras details[open]>p,.scrabble-extras details[open]>.history{position:absolute;top:100%;right:0;z-index:7;width:min(320px,90vw);max-height:35dvh;overflow:auto;padding:10px;background:#fffdf9;border:1px solid var(--line);box-shadow:0 4px 16px #0003;border-radius:6px}
+.scrabble-extras details[open]>.history{top:calc(100% + 32px)}
+.scrabble-ruling{grid-column:2;grid-row:4;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);scrollbar-width:thin;align-self:stretch}
+.scrabble-ruling .challenge-result{margin:0;padding:5px 0;border:0;line-height:1.25}
+.scrabble-ruling .challenge-result h2{font-size:1.15rem;margin:2px 0}
+.scrabble-ruling .challenge-result p{font-size:.76rem;margin:3px 0}
+.scrabble-ruling .challenge-words{gap:4px}
+.scrabble-ruling .challenge-word{padding:6px 8px}
+.scrabble-ruling .challenge-word h3{font-size:.85rem;margin:0 0 2px;gap:4px}
+.scrabble-ruling .word-verdict{font-size:.65rem;padding:2px 4px}
+.scrabble-ruling .challenge-word a{font-size:.7rem}
+.scrabble-ruling .challenge-result>.button{margin:4px 0 0;padding:4px 8px;min-height:28px;font-size:.72rem}
+@media(max-width:760px) and (orientation:portrait){
+ body[data-game=scrabble]:has(#app .scrabble-table) main{padding:4px 6px 5px}
+ body[data-game=scrabble] #app .scrabble-table{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:3px}
+ .scrabble-table .board-wrap{grid-column:1;grid-row:2;gap:2px}
+ .scrabble-scores{grid-column:1;grid-row:1}
+ .scrabble-table .score{padding:3px 6px;font-size:.72rem}
+ .scrabble-table .score strong{display:inline-block;float:right;font-size:1.1rem;margin:0}
+ .scrabble-table .score small{font-size:.65rem}
+ .scrabble-table .legend{font-size:.61rem;gap:5px}
+ .scrabble-table .rack{max-width:350px;gap:3px}
+ .scrabble-table .rack button{max-height:40px;font-size:22px}
+ .scrabble-controls{grid-column:1;grid-row:3;gap:2px}
+ .scrabble-controls .word-controls{gap:3px}
+ .scrabble-controls .word-controls .muted{font-size:.65rem}
+ .scrabble-controls .word-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .scrabble-controls .word-actions .button{padding:4px 2px;min-height:32px;font-size:.73rem;white-space:nowrap}
+ .scrabble-controls .turn{font-size:.86rem}
+ .scrabble-controls .status{font-size:.66rem}
+ .scrabble-controls .panel small{font-size:.65rem}
+ .scrabble-controls .panel .button{min-height:30px;padding:4px 7px;font-size:.72rem}
+ .scrabble-extras{grid-column:1;grid-row:4;display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;gap:3px 8px}
+ .scrabble-extras details{font-size:.64rem;padding:1px 0;border:0;position:static}
+ .scrabble-extras details[open]>p,.scrabble-extras details[open]>.history{top:auto;bottom:25px;left:0;right:auto;width:min(320px,95vw)}
+ .scrabble-extras .button{min-height:24px;font-size:.66rem;padding:3px 5px}
+ .scrabble-ruling{grid-column:1;grid-row:5;max-height:clamp(70px,15dvh,125px)}
+ .scrabble-ruling .challenge-result h2{font-size:.9rem}
+ .scrabble-ruling .challenge-result .kicker{font-size:.58rem}
+ .scrabble-ruling .challenge-result p{font-size:.68rem}
+}
+@media(max-height:499px) and (orientation:landscape){
+ body[data-game=scrabble]:has(#app .scrabble-table) header{display:none}
+ body[data-game=scrabble]:has(#app .scrabble-table) main{padding:3px 6px}
+ body[data-game=scrabble] #app .scrabble-table{grid-template-columns:minmax(0,1fr) minmax(220px,42%);gap:3px 8px}
+ body[data-game=scrabble] #app>.game-head h1{font-size:1.15rem}
+ .scrabble-table .rack button{max-height:29px;font-size:18px}
+ .scrabble-table .rack{max-width:250px}
+ .scrabble-table .score{padding:3px 5px;font-size:.7rem}
+ .scrabble-table .score strong{font-size:1rem;margin:1px 0}
+ .scrabble-controls .word-controls,.scrabble-controls{gap:2px}
+ .scrabble-controls .word-controls .muted{font-size:.66rem}
+ .scrabble-controls .button{min-height:28px;font-size:.68rem;padding:4px 6px}
+ .scrabble-extras{gap:1px;flex-wrap:wrap;flex-direction:row}
+ .scrabble-extras details{font-size:.65rem;padding:1px 0}
+}
+
+@media(min-width:761px), (orientation:landscape) and (min-width:560px){
+ body[data-game=scrabble] #app .scrabble-table{width:min(100%,calc(100dvh + 365px));margin-inline:auto;grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+ .scrabble-table .board-wrap{display:contents}
+ .scrabble-surface{grid-column:1;grid-row:1/6;align-self:stretch;justify-items:end}
+ .scrabble-table .legend{grid-column:1;grid-row:6;justify-content:center}
+ .scrabble-table .rack-area{grid-column:2;grid-row:2;max-width:none;width:100%;align-self:start}
+ .scrabble-table .rack{max-width:100%;padding-inline:0}
+ .scrabble-table .rack button{max-height:52px}
+ .scrabble-controls{grid-row:3}
+ .scrabble-extras{grid-row:4}
+ .scrabble-ruling{grid-row:5/7}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .scrabble-table .board-wrap{justify-content:center}
+ .scrabble-surface{max-height:calc(100vw - 12px)}
+ .scrabble-table .score small{display:block;font-size:.62rem;margin-top:1px}
+ .scrabble-table .score strong{margin-top:0}
+}
+@media(max-height:499px) and (orientation:landscape){
+ .scrabble-table .rack button{max-height:29px}
+ .scrabble-table .rack-caption{font-size:.65rem}
+ .scrabble-controls .status{font-size:.66rem}
+}
