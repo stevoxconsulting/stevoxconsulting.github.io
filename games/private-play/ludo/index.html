@@ -1,1 +1,71 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>Ludo | Private Play</title><link rel="stylesheet" href="../style.css?v=board3"></head><body data-game="ludo"><header><a href="../">← Game room</a><span>Private Play</span></header><main><div id="app"></div><noscript>Enable JavaScript to play.</noscript></main><script defer src="../config.js?v=board3"></script><script defer src="../rules.js?v=board3"></script><script defer src="../rooms.js?v=board3"></script><script defer src="../app.js?v=board3"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>Ludo | Private Play</title><link rel="stylesheet" href="../style.css?v=ludo5"><style>.ludo-board .drag-origin{opacity:.35}.ludo-board .token.legal{cursor:grab;touch-action:none}.ludo-board .token.legal:focus-visible{outline:none;filter:drop-shadow(0 0 .12px #102b45)}
+/* Ludo only. The lobby can scroll; the active table fits the visible viewport. */
+body[data-game=ludo]:has(#app .table){height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
+body[data-game=ludo]:has(#app .table) header{width:100%;flex:0 0 auto;padding:5px 12px;min-height:27px}
+body[data-game=ludo]:has(#app .table) header span{font-size:.86rem}
+body[data-game=ludo]:has(#app .table) main{width:100%;flex:1 1 0;min-height:0;padding:5px 10px 6px;display:flex;flex-direction:column}
+body[data-game=ludo] #app:has(.table){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:5px}
+body[data-game=ludo] #app>.game-head{flex:0 0 auto;margin:0;align-items:center;gap:6px}
+body[data-game=ludo] #app>.game-head h1{font-size:1.4rem;line-height:1.1}
+body[data-game=ludo] #app>.game-head .kicker{font-size:.58rem;letter-spacing:.07em}
+body[data-game=ludo] #app>.game-head .actions{gap:4px;flex-wrap:nowrap}
+body[data-game=ludo] #app>.game-head .button,body[data-game=ludo] #app>.panel .button{min-height:30px;padding:5px 8px;font-size:.72rem;white-space:nowrap}
+body[data-game=ludo] #app>.panel{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0!important;padding:3px 0!important}
+body[data-game=ludo] #app>.panel p{margin:0;font-size:.72rem;line-height:1.25}
+body[data-game=ludo] #app>.panel .invite{flex-basis:100%;padding:4px;max-height:2.8em;overflow:auto}
+body[data-game=ludo] #app>.panel .actions{gap:4px}
+body[data-game=ludo] #app .table{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:3px;align-items:stretch;position:relative}
+body[data-game=ludo] #app .board-wrap{min-height:0;max-width:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px;align-items:stretch;justify-items:center}
+body[data-game=ludo] #app .scoreboard{width:100%;max-width:900px;margin:0;gap:5px;align-self:start}
+body[data-game=ludo] #app .score{padding:4px 6px;line-height:1.15;font-size:.73rem}
+body[data-game=ludo] #app .score strong{font-size:1.12rem;display:inline-block;margin:0 0 0 5px;float:right}
+body[data-game=ludo] #app .score small{display:block;font-size:.64rem;margin-top:3px}
+body[data-game=ludo] #app .color-score{font-size:.61rem;margin-top:2px}
+body[data-game=ludo] #app .score .mark{width:8px;height:8px;margin-right:2px}
+body[data-game=ludo] #app .ludo-board{width:100%;height:100%;max-width:900px;max-height:100%;min-height:0;align-self:center;justify-self:center;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:none;overflow:visible}
+body[data-game=ludo] #app .ludo-controls{width:100%;max-width:900px;min-width:0;align-self:end;padding:5px 8px;gap:3px;border-radius:8px;box-shadow:none}
+body[data-game=ludo] #app .ludo-controls .turn{font-size:.9rem;line-height:1.15;text-align:center}
+body[data-game=ludo] #app .dice-row{gap:9px;flex-wrap:nowrap;justify-content:center;padding-bottom:8px}
+body[data-game=ludo] #app .die{width:43px;height:43px;min-width:43px;padding:7px;gap:3px;border-radius:8px}
+body[data-game=ludo] #app .die-label{bottom:-10px;font-size:9px}
+body[data-game=ludo] #app .roll-button{min-height:43px;flex:0 1 170px;padding:6px 12px;font-size:.9rem;align-self:center}
+body[data-game=ludo] #app .move-guide,body[data-game=ludo] #app .ludo-controls>.status{font-size:.66rem;line-height:1.25;margin:0;min-height:0;text-align:center;overflow-wrap:anywhere}
+body[data-game=ludo] #app .pieces{display:none}
+body[data-game=ludo] #app .side{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;position:static;min-width:0;min-height:0}
+body[data-game=ludo] #app .side>.panel{padding:0;border:0;font-size:.72rem;line-height:1.3}
+body[data-game=ludo] #app .side>.panel[open]>p{position:absolute;z-index:5;bottom:25px;left:50%;transform:translateX(-50%);width:min(92%,460px);max-height:65dvh;overflow:auto;padding:12px;margin:0;background:#fffdf9;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 20px #0003;font-size:.82rem}
+body[data-game=ludo] #app .side>.status{font-size:.72rem;margin:0;line-height:1.25;min-height:0;text-align:center;overflow-wrap:anywhere}
+body[data-game=ludo] #app .side>.button{min-height:30px;padding:4px 10px;font-size:.78rem}
+@media(min-width:800px) and (min-height:500px){
+ body[data-game=ludo]:has(#app .table) main{padding:8px 18px}
+ body[data-game=ludo] #app .table{grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:minmax(0,1fr);gap:12px}
+ body[data-game=ludo] #app .board-wrap{grid-template-columns:minmax(135px,180px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ body[data-game=ludo] #app .scoreboard{grid-column:1;grid-row:1/3;grid-template-columns:1fr;gap:12px;align-self:center}
+ body[data-game=ludo] #app .score{padding:10px;line-height:1.4;font-size:.88rem}
+ body[data-game=ludo] #app .score strong{display:block;float:none;font-size:1.65rem;margin:3px 0}
+ body[data-game=ludo] #app .score small,body[data-game=ludo] #app .color-score{font-size:.75rem}
+ body[data-game=ludo] #app .ludo-board{grid-column:2;grid-row:1}
+ body[data-game=ludo] #app .ludo-controls{grid-column:2;grid-row:2;max-width:650px}
+ body[data-game=ludo] #app .side{flex-direction:column;justify-content:center;align-items:stretch}
+ body[data-game=ludo] #app .side>.panel[open]>p{left:auto;right:0;bottom:auto;top:50%;transform:none;width:min(280px,90vw)}
+ body[data-game=ludo] #app .die{width:54px;height:54px;min-width:54px;padding:9px}
+ body[data-game=ludo] #app .roll-button{min-height:54px}
+ body[data-game=ludo] #app .move-guide,body[data-game=ludo] #app .ludo-controls>.status{font-size:.76rem}
+}
+@media(min-width:560px) and (max-height:499px){
+ body[data-game=ludo]:has(#app .table) header{display:none}
+ body[data-game=ludo] #app .table{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ body[data-game=ludo] #app .board-wrap{grid-template-columns:128px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ body[data-game=ludo] #app .scoreboard{grid-column:1;grid-row:1/3;grid-template-columns:1fr;align-self:center}
+ body[data-game=ludo] #app .ludo-board{grid-column:2;grid-row:1}
+ body[data-game=ludo] #app .ludo-controls{grid-column:2;grid-row:2;padding:3px 6px;gap:2px}
+ body[data-game=ludo] #app .dice-row{padding-bottom:4px}
+ body[data-game=ludo] #app .die{width:34px;height:34px;min-width:34px;padding:5px;gap:2px}
+ body[data-game=ludo] #app .roll-button{min-height:34px}
+ body[data-game=ludo] #app .move-guide,body[data-game=ludo] #app .ludo-controls>.status{font-size:.61rem}
+}
+@media(max-width:799px) and (orientation:portrait){
+ body[data-game=ludo] #app .board-wrap{max-height:calc(100vw + 170px);align-self:center;height:100%}
+}
+
+</style></head><body data-game="ludo"><header><a href="../">← Game room</a><span>Private Play</span></header><main><div id="app"></div><noscript>Enable JavaScript to play.</noscript></main><script defer src="../config.js?v=ludo5"></script><script defer src="../rules.js?v=ludo5"></script><script defer src="../rooms.js?v=ludo5"></script><script defer src="../app.js?v=ludo5"></script></body></html>
