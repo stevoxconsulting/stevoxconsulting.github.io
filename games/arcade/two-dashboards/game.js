@@ -1,4 +1,4 @@
-import {mount} from '../engine/ops.js';import {spec,CAUSES,REMEDIES,verify} from './scenario.js';import {btn,svg,rect,text,esc,note,sum,signed,money} from '../engine/ops-helpers.js';
+import {mount} from '../engine/ops.js?v=20261210.4';import {spec,CAUSES,REMEDIES,verify} from './scenario.js';import {btn,svg,rect,text,esc,note,sum,signed,money} from '../engine/ops-helpers.js';
 const art=svg(`<g fill="#9cbcd1"><rect x="65" y="65" width="65" height="90"/><rect x="455" y="40" width="65" height="115"/></g><path d="M130 65H190V93H270V45H355V40H455" stroke="#1268a1" fill="none" stroke-width="4"/><text x="95" y="175" text-anchor="middle">A</text><text x="488" y="175" text-anchor="middle">B</text>`,'0 0 600 190','Waterfall reconciliation diagram');
 const init=c=>({selected:[],chosen:null,tab:'bridge',page:0,seen:[],remedy:'',effort:0,msg:''});
 const name=k=>CAUSES.find(x=>x[0]===k)?.[1];

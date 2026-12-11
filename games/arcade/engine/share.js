@@ -2,92 +2,136 @@ import {ALL_GAMES} from './catalog.js';
 import {rank,SERVICES} from './profile.js';
 export function challengeURL(slug,result){return `https://stevox.ca/games/arcade/${slug}/?seed=${result.seed}${result.mode==='daily'?'&daily=1':''}`;}
 export const grid=r=>r.results.map(x=>x.correct?(x.probes<=x.par?'🟦':'🟨'):'⬜').join('');
-// Professional, spoiler-free posts. Use observed game outcomes, never professional credentials.
-// A round can contain several decisions; use the game-specific aggregate only when every
-// round supplies the expected result summary. Older saved runs fall back to round counts.
-function postTotals(r,pattern){
-  const rows=r.results.map(x=>typeof x.summary==='string'?x.summary.match(pattern):null);
-  if(!rows.length||rows.some(x=>!x))return null;
-  return rows.reduce((s,x)=>x.slice(1).map((v,i)=>(s[i]||0)+Number(v)),[]);
-}
-function postContext(r){
-  const total=r.total,correct=r.correct,clean=correct===total&&!r.results.some(x=>x.mistakes>0),misses=r.results.filter(x=>!x.correct||x.mistakes>0);
-  return {n:`${correct}/${total}`,clean,misses,has:code=>misses.some(x=>x.code===code),points:`${r.score.toLocaleString('en-CA')} points`,grid:grid(r)};
-}
+// Professional LinkedIn posts. Both formats explicitly link to the challenge and the relevant service.
+export const SHARE_COPY_VERSION='20261210.4';
+const SERVICE_URL='https://stevox.ca/services/';
 const POST_COPY={
- 'pipeline-autopsy':(r,s)=>{
-  const symptom=s.misses.some(x=>x.nodeCorrect===false),detail=s.clean?'Tracing the first divergence was more useful than inspecting every downstream symptom.':symptom?'I sometimes followed the symptom instead of locating the first point where the data changed.':'Locating the faulty stage was only part of the job. The changed fields also had to support the diagnosis.';
-  return [
-   `The executive dashboard is wrong. Where would you start looking?\n\nIn Pipeline Autopsy, I diagnosed ${s.n} data incidents using ${r.probes} probes against a reference of ${r.par}. ${s.points}.\n${s.grid}\n\nCan you find the root causes more efficiently?`,
-   `A dashboard can be wrong even when the reporting job runs successfully.\n\nPipeline Autopsy at STEVOX put that principle to the test. ${detail}\n\nBefore repairing a report, compare the actual data with its expected behaviour at each stage. That is the value of lineage and observability.\n\nMy run: ${s.n} diagnoses. Try tracing the same incidents.`];
- },
- 'estate-scan':(r,s)=>{
-  const a=postTotals(r,/(\d+)\/5 risk ranks · (\d+) dependency violations\./),metric=a?`${a[0]}/${5*r.total} risk positions matched the reference; ${a[1]} dependency violations.`:`${s.n} assessment rounds met the objective.`;
-  const detail=s.clean?'The evidence and dependencies supported the roadmap, not just the loudest stakeholder.':s.has('dependency')?'My roadmap exposed a sequencing problem: work that looked urgent was not always the work that needed to happen first.':'My risk priorities did not always agree with the underlying assessment evidence.';
-  return [
-   `You have limited time to assess a client's data estate. Which risks deserve attention first?\n\nEstate Scan challenged me to assess 8 domains, question stakeholder claims and sequence the 5 most important risks. ${metric}\n\n${s.points}. ${s.grid}\nCan you produce a better roadmap from the same evidence?`,
-   `An assessment should change the order of investment, not just produce a list of problems.\n\n${detail}\n\nEstate Scan by STEVOX is a useful exercise in separating perceived maturity from verified capability and prioritizing dependencies before modernization.\n\n${metric} Test your own priorities.`];
- },
- '3-am-pager':(r,s)=>{
-  const detail=s.clean?'Targeted repairs and validation helped me recover the reporting workload.':s.has('late')?'I spent too much of the recovery window on actions that did not get the report ready in time.':'Restoring jobs was not enough; some of my outputs still lacked verification.';
-  return [
-   `03:00. The overnight load has failed. Leadership expects the report at 09:00.\n\nI took the on-call challenge in 3 AM Pager and delivered a verified report on time in ${s.n} incident rounds. ${s.points}.\n${s.grid}\n\nWould you recover the batch faster without sacrificing data correctness?`,
-   `Getting a pipeline running again is not the same as recovering trustworthy data.\n\nIn STEVOX's 3 AM Pager simulation, ${detail.charAt(0).toLowerCase()+detail.slice(1)}\n\nThe operational lesson: investigate the failure, use a targeted and repeatable recovery, then validate before publishing.\n\n${s.n} incidents met the deadline and correctness objective. Try your own recovery strategy.`];
- },
- 'dag-architect':(r,s)=>{
-  const detail=s.clean?'Planning around the critical path allowed me to publish without breaking the workflow constraints.':s.has('dependency')?'Some of my jobs started before their prerequisites were ready.':'My schedules did not always fit the available capacity, source windows or retry requirements.';
-  return [
-   `How would you fit an entire data workflow into a tight delivery window?\n\nI scheduled dependent jobs, reserved retry capacity and placed quality gates in DAG Architect. ${s.n} workflows passed the simulation. ${s.points}.\n${s.grid}\n\nTry scheduling the same workloads with fewer failed attempts.`,
-   `Parallel execution only helps when the work is genuinely independent.\n\n${detail}\n\nDAG Architect on STEVOX Data Ops Arcade demonstrates why the critical path, resource limits and quality gates matter more than simply starting every job early.\n\nMy result: ${s.n} valid workflows. How would you schedule them?`];
- },
- 'two-dashboards':(r,s)=>{
-  const a=postTotals(r,/(\d+)\/(\d+) genuine causes attributed; (\d+) unsupported\./),metric=a?`${a[0]}/${a[1]} actual causes attributed, with ${a[2]} unsupported explanations.`:`${s.n} complete reconciliations.`;
-  const detail=s.clean?'The reports reconciled only after the differences were tied to their definitions and records.':s.has('attribution')?'Some of my explanations did not reconcile the actual records.': 'Explaining the difference did not always lead me to the right prevention control.';
-  return [
-   `Two dashboards. One business metric. Different answers.\n\nIn Two Dashboards, I had to reconstruct the numerical gap rather than choose the report I preferred. ${metric}\n\n${s.points}. ${s.grid}\nCan you reconcile the same reports and prevent the discrepancy from returning?`,
-   `Agreement between 2 dashboard totals does not prove that either metric is reliable. Errors can even cancel each other out.\n\n${detail}\n\nSTEVOX's Two Dashboards challenge illustrates why governed metric definitions and reconciliation matter.\n\n${metric} See whether your evidence leads to a stronger explanation.`];
- },
- 'access-denied':(r,s)=>{
-  const a=postTotals(r,/(\d+)\/(\d+) access decisions followed policy\./),metric=a?`${a[0]}/${a[1]} access decisions followed the fictional policy.`:`${s.n} policy review rounds completed correctly.`;
-  const detail=s.clean?'I kept permitted access available while enforcing the policy.':s.has('overgrant')?'Some requests received more access than the policy allowed.':'Some of my decisions missed the controlling rule or restricted legitimate access.';
-  return [
-   `A colleague requests sensitive data. Do you approve, mask, deny or escalate?\n\nI reviewed access requests in Access Denied, applying the policy to roles, purposes and permitted data. ${metric}\n\n${s.points}. ${s.grid}\nCan you protect the data without blocking legitimate work?`,
-   `Good data governance is not a blanket refusal to share information. It is granting the right access for the right purpose.\n\n${detail}\n\nAccess Denied at STEVOX made the balance between least privilege and business usefulness tangible.\n\n${metric} How would you handle the same requests?`];
- },
- 'audit-day':(r,s)=>{
-  const a=postTotals(r,/(\d+)\/6 audit questions supported or honestly declared · (\d+) invalid proofs\./),metric=a?`${a[0]}/${6*r.total} questions handled with valid evidence or an honest gap; ${a[1]} invalid proofs.`:`${s.n} audit rounds met the objective.`;
-  const detail=s.clean?'The key was distinguishing real evidence from a gap that needed to be acknowledged.':s.has('bluff')?'Some documents I attached looked plausible but did not meet the evidence requirements.':'I did not always distinguish a genuine evidence gap from a supportable claim.';
-  return [
-   `An auditor asks for proof of access, ownership and lineage. What can you actually demonstrate?\n\nI searched the evidence room in Audit Day. ${metric}\n\n${s.points}. ${s.grid}\nCould you build a stronger evidence trail without bluffing?`,
-   `Having a document is not the same as having evidence. Its scope, date and approval must support the claim.\n\n${detail}\n\nAudit Day on STEVOX Data Ops Arcade is a reminder that accountability and traceability must exist before an audit begins.\n\n${metric} Test your own evidence judgment.`];
- },
- 'hallucination-hunt':(r,s)=>{
-  const a=postTotals(r,/(\d+)\/(\d+) defects repaired · (\d+) false flags\./),metric=a?`${a[0]}/${a[1]} planted data defects repaired; ${a[2]} valid claims falsely flagged.`:`${s.n} investigations met the full objective.`;
-  const detail=s.clean?'Tracing claims back to their records made it possible to separate genuine defects from valid answers.':s.has('false-positive')?'I flagged some valid claims as defective. Suspicion is not evidence.':'Some data defects or their appropriate fixes escaped my investigation.';
-  return [
-   `An AI answer sounds convincing. Can you prove that its sources support it?\n\nIn Hallucination Hunt, I traced AI claims to business records and investigated defects rather than judging the wording. ${metric}\n\n${s.points}. ${s.grid}\nCan you catch more defects without falsely flagging valid claims?`,
-   `A fluent AI response is not evidence of reliable data. The source can be stale, inconsistent or unauthorized.\n\n${detail}\n\nHallucination Hunt by STEVOX illustrates an AI readiness principle: verify the source, its meaning and access permissions before trusting the answer.\n\n${metric} Investigate the same answers yourself.`];
- },
- 'greenlight':(r,s)=>{
-  const a=postTotals(r,/(\d+) launched · net value (-?\d+) \/ optimum (-?\d+)\./),metric=a?`${a[0]} simulated launches across ${r.total} rounds; ${a[1]} value units against a reference optimum of ${a[2]}.`:`${s.n} AI portfolio rounds met the objective.`;
-  const detail=s.clean?'Shared readiness improvements enabled viable launches without unnecessary remediation.':s.has('premature')?'Some of my proposed launches proceeded before the necessary data controls were ready.':'My remediation choices did not capture all the feasible portfolio value.';
-  return [
-   `5 AI proposals are competing for limited readiness resources. Which ones should launch?\n\nI tested my portfolio decisions in Greenlight, weighing shared data gaps, remediation and dependencies. ${metric}\n\n${s.points}. ${s.grid}\nCan you launch a stronger portfolio without premature approvals?`,
-   `An AI pilot can be promising and still be unready for deployment.\n\n${detail}\n\nSTEVOX's Greenlight shows why data quality, access, privacy and traceability shape launch decisions. A shared fix can unlock several initiatives.\n\n${metric} Try planning the same portfolio.`];
- },
- 'roadmap-roulette':(r,s)=>{
-  const a=postTotals(r,/Delivered value (-?\d+) \+ risk reduction (-?\d+) = (-?\d+)\. Optimum (-?\d+)\./),metric=a?`${a[2]} simulated value and risk reduction units versus a reference of ${a[3]}.`:`${s.n} roadmap rounds met the objective.`;
-  const detail=s.clean?'Sequencing foundations ahead of dependent projects helped preserve value when plans changed.':s.has('dependency')?'Some of my projects were placed ahead of their dependencies or beyond available delivery capacity.':'My early commitments limited the value I could recover when conditions changed.';
-  return [
-   `A modernization roadmap rarely survives the year exactly as planned.\n\nIn Roadmap Roulette, I sequenced projects across 4 quarters and replanned when unexpected events changed the constraints. ${metric}\n\n${s.points}. ${s.grid}\nCan you deliver a stronger roadmap under the same disruptions?`,
-   `A roadmap is not a wish list of technology projects. It is a sequence of decisions that must survive real constraints.\n\n${detail}\n\nRoadmap Roulette at STEVOX highlights the value of dependency awareness, delivery capacity and risk reduction when planning modernization.\n\n${metric} Try your own sequencing strategy.`];
- }
+  "pipeline-autopsy": {
+    "hook": "The executive dashboard is wrong. Every pipeline status is green. You have limited evidence and leadership wants an explanation. Where would you investigate first?",
+    "scenario": "Pipeline Autopsy puts you inside a simulated data estate. Inspect the lineage, compare incoming and outgoing records and decide where the defect actually originated. A downstream anomaly may be a symptom rather than the cause.",
+    "challenge": "Would you spend your probes on the dashboard, the transformation logic or the upstream source? Can you reach a defensible diagnosis with fewer probes?",
+    "lesson": "A successful pipeline run tells us that the process executed. It does not establish that the output is correct. Fixing a report at the point where the discrepancy appears can leave every other dependent report exposed.",
+    "takeaway": "The useful distinction is between detecting an anomaly and demonstrating its origin. Trace the first divergence against the expected data contract before changing downstream logic.",
+    "mistake": "The challenge highlighted the risk of stopping at a symptom or identifying the right stage without proving the fault.",
+    "question": "If your executive team challenged a critical KPI tomorrow, how far back could you trace it?",
+    "service": "STEVOX’s data platform assessment service examines lineage, data quality, reliability and operational risks before recommending a modernization roadmap."
+  },
+  "estate-scan": {
+    "hook": "Everyone agrees the data estate needs modernization. Finance wants reliable reporting, engineering wants new infrastructure, and leadership wants AI. Which investment should actually come first?",
+    "scenario": "Estate Scan gives you limited investigation opportunities across 8 data domains. Stakeholders can be mistaken, and an attractive initiative may depend on capabilities that are not yet in place. Build a risk ranking and a defensible sequence of work.",
+    "challenge": "Can you separate urgent requests from foundational risks and produce a better roadmap with the same evidence?",
+    "lesson": "A modernization plan can be technically ambitious and still be poorly sequenced. Stakeholder urgency, visible symptoms and the maturity of a platform are not interchangeable measures of risk.",
+    "takeaway": "An assessment should establish evidence, dependencies and business impact before recommending platforms or projects. A smaller foundational improvement can unlock more than a highly visible initiative.",
+    "mistake": "The exercise highlighted how unverified stakeholder claims and overlooked dependencies can distort priorities.",
+    "question": "What evidence would you require before committing your next modernization investment?",
+    "service": "STEVOX’s data platform assessment service evaluates architecture, pipelines, models, quality, governance, security, analytics and operations to establish prioritized next steps."
+  },
+  "3-am-pager": {
+    "hook": "It is 03:00. The overnight data load has failed, and the executive report is due at 09:00. Would you rerun everything, isolate the defect or roll back the latest change?",
+    "scenario": "3 AM Pager is a simulated incident where each recovery action consumes time. Logs can be misleading, dependencies matter and a completed job is not necessarily a trustworthy job. The objective is to recover and verify the report before the deadline.",
+    "challenge": "Can you resolve the same incident faster without sacrificing the correctness of the published data?",
+    "lesson": "An incident is not resolved when the alerts stop. It is resolved when the business can safely use the recovered output. Repeatedly restarting a persistent failure may consume the very time needed to investigate it.",
+    "takeaway": "Useful observability, targeted recovery, safe reruns and verification at the publication boundary make reliability an engineering practice rather than a response to emergencies.",
+    "mistake": "The exercise highlighted how recovery actions can consume the reporting window or leave output insufficiently verified.",
+    "question": "Would your team know which recovery action to take if its overnight reporting process failed?",
+    "service": "STEVOX’s data engineering modernization service addresses orchestration, testing, observability and reliable data delivery."
+  },
+  "dag-architect": {
+    "hook": "A critical report is due, compute capacity is limited, and several jobs depend on each other. Is buying more capacity the best way to meet the deadline?",
+    "scenario": "DAG Architect lets you construct and test a workflow schedule with real dependencies, processing windows and quality gates in a simulated environment. Parallel execution can help, but running the wrong job early or omitting a retry can invalidate the result.",
+    "challenge": "Can you beat the same deadline with a more efficient, valid schedule rather than simply adding capacity?",
+    "lesson": "A slow workflow is not necessarily a capacity problem. When the critical path is constrained by dependencies or source availability, adding compute can leave the completion time unchanged.",
+    "takeaway": "Map dependencies, identify the critical path and reserve capacity for recovery before optimizing individual jobs. A quality gate must protect publication, not merely appear somewhere on the schedule.",
+    "mistake": "The simulation highlighted the tradeoffs between dependency order, capacity, availability and retry protection.",
+    "question": "Which constraint actually determines when your most important data product becomes available?",
+    "service": "STEVOX’s data engineering modernization service focuses on transformation, orchestration, testing, deployment and dependable pipelines."
+  },
+  "two-dashboards": {
+    "hook": "Finance reports one revenue figure. Operations reports another. Both dashboards are credible, both teams defend their logic, and the board expects a single answer. Which number would you trust?",
+    "scenario": "Two Dashboards challenges you to reconcile conflicting reports from their underlying records and metric definitions. Refunds, duplicates, reporting cutoffs and other differences can reinforce or cancel one another. Matching totals alone may conceal an error.",
+    "challenge": "Can you explain the entire discrepancy and choose a control that prevents it from returning?",
+    "lesson": "Agreement between 2 dashboards is not proof of accuracy. Different metric definitions can produce the same total through offsetting errors, and different totals can reflect legitimate differences in business meaning.",
+    "takeaway": "Reliable reporting requires explicit definitions, reconciliation to source records and accountability for changes. The goal is not to force numbers to match, but to make them explainable.",
+    "mistake": "The exercise highlighted the difference between proposing a plausible explanation and proving a discrepancy from evidence.",
+    "question": "Could your organization defend the definition and source of its most important executive metrics?",
+    "service": "STEVOX’s analytics modernization service helps organizations build trusted analytical models, reporting and decision support."
+  },
+  "access-denied": {
+    "hook": "A legitimate business request includes sensitive customer information. Granting it could expose more data than necessary. Denying it could prevent useful work. What is the defensible decision?",
+    "scenario": "Access Denied asks you to evaluate simulated access requests against a changing fictional policy. Consider the requester, purpose, fields, duration and restrictions before approving, denying, masking or escalating.",
+    "challenge": "Can you preserve legitimate access while avoiding unnecessary disclosure under the same rules?",
+    "lesson": "Effective data governance is not simply about granting or blocking access. A useful control considers the purpose of the request, the information actually needed and the authority to disclose it.",
+    "takeaway": "Least privilege and purpose limitation become practical when teams can restrict the relevant fields, duration and use rather than treating every request as an all or nothing decision.",
+    "mistake": "The exercise highlighted how both excessive access and unnecessarily restrictive decisions can undermine the business.",
+    "question": "Could your organization explain why each person with access to sensitive data needs that access?",
+    "service": "STEVOX’s data governance and quality service addresses access controls, privacy, security, accountability and auditability."
+  },
+  "audit-day": {
+    "hook": "An auditor asks for evidence that a sensitive dataset was accessed appropriately. You have a policy, a data catalogue and a folder full of records. Which documents actually prove your claim?",
+    "scenario": "Audit Day puts you in a simulated evidence room with incomplete, conflicting and outdated documentation. Find records that support specific audit questions, or identify a genuine gap instead of attaching an impressive but irrelevant document.",
+    "challenge": "Can you support more conclusions with valid evidence while resisting the temptation to bluff?",
+    "lesson": "A written policy describes what should happen. It does not prove what happened. A document that looks relevant may fail to establish who accessed a dataset, when an event occurred or how a report was produced.",
+    "takeaway": "Auditability is built into ownership, lineage, access records and operational practices before an audit begins. An explicit evidence gap is more useful than an unsupported assurance.",
+    "mistake": "The exercise highlighted the danger of treating plausible documentation as sufficient evidence.",
+    "question": "If asked to demonstrate the history of a critical data asset, what could your organization actually prove?",
+    "service": "STEVOX’s data governance and quality service focuses on lineage, documentation, accountability and auditability."
+  },
+  "hallucination-hunt": {
+    "hook": "Would you authorize a business decision based on an AI response that cites a source for every claim? What if the source itself is outdated, duplicated, inconsistent or not authorized for that purpose?",
+    "scenario": "Hallucination Hunt presents simulated business answers and the records behind them. Trace each claim, distinguish genuine defects from valid statements and select a corrective control. The challenge is not to spot suspicious wording. It is to establish whether the evidence supports the answer.",
+    "challenge": "Can you find more underlying defects without incorrectly rejecting valid claims? The same investigation is available for comparison.",
+    "lesson": "An AI answer can be fluent, factually plausible and extensively cited while still being unfit for a business decision. A correct looking answer can be grounded in the wrong customer record, a superseded policy or information that should not have been retrieved.",
+    "takeaway": "Reliable AI adoption requires evaluating the provenance, currency, definitions and authorization of the underlying information alongside model performance. A citation is a starting point for verification, not its conclusion.",
+    "mistake": "The investigation highlighted how easily an underlying data defect or an inappropriate corrective action can escape review, even when the response looks convincing.",
+    "question": "Before approving an AI initiative, who verifies that the information behind its answers is trustworthy and authorized?",
+    "service": "STEVOX’s AI data readiness service helps organizations prepare data, governance, privacy, security and traceability practices for responsible AI adoption."
+  },
+  "greenlight": {
+    "hook": "Leadership has 5 promising AI initiatives, a finite remediation budget and incomplete data capabilities. The demos look impressive. Which initiatives are genuinely ready for deployment?",
+    "scenario": "Greenlight lets you evaluate simulated AI proposals, decide which to approve or defer and allocate improvements that may benefit several initiatives at once. The launch simulation reveals whether the necessary data conditions were actually met.",
+    "challenge": "Can you unlock more portfolio value under the same constraints without approving a pilot whose prerequisites are missing?",
+    "lesson": "An impressive AI demonstration is not a deployment decision. A use case can be valuable while remaining unready because its underlying data lacks quality, traceability, authorization or other necessary controls.",
+    "takeaway": "Assess readiness at the use case level, then consider shared improvements across the portfolio. Fixing a common dependency may unlock more value than funding isolated model experiments.",
+    "mistake": "The simulation highlighted how premature approvals or poorly allocated remediation effort can reduce portfolio value.",
+    "question": "Which of your proposed AI initiatives would survive a review of their data and governance dependencies?",
+    "service": "STEVOX’s AI data readiness service helps organizations assess and prepare the data, privacy, security and governance foundations for responsible AI."
+  },
+  "roadmap-roulette": {
+    "hook": "Your data modernization plan has been approved. Then a budget cut, vendor sunset or organizational change disrupts it. Which investments would you protect, defer or redesign?",
+    "scenario": "Roadmap Roulette lets you allocate projects across a simulated 4-quarter modernization plan. Dependencies, available teams and delivery capacity determine what can actually be completed. An unexpected event forces you to reconsider earlier commitments.",
+    "challenge": "Can you deliver more value and reduce more risk than my result after the same disruption?",
+    "lesson": "A modernization roadmap is not merely a list of desirable projects. It is a sequence of decisions that must remain defensible when constraints, dependencies and business priorities change.",
+    "takeaway": "Architecture decisions should preserve flexibility, establish critical foundations and connect each investment to measurable outcomes. Replanning around changed constraints matters more than defending an obsolete plan.",
+    "mistake": "The exercise highlighted how early sequencing and capacity decisions can limit the options available when circumstances change.",
+    "question": "If your modernization budget or platform assumptions changed tomorrow, which parts of your roadmap would still make sense?",
+    "service": "STEVOX’s architecture and advisory service supports data strategy, platform selection, modernization priorities, delivery planning and risk reduction."
+  }
 };
+function postTotals(r,pattern){
+ const rows=r.results.map(x=>typeof x.summary==='string'?x.summary.match(pattern):null);
+ return rows.length&&rows.every(Boolean)?rows.reduce((s,x)=>x.slice(1).map((v,i)=>(s[i]||0)+Number(v)),[]):null;
+}
+function performance(r){
+ let outcome=`${r.correct} of ${r.total} rounds met the full objective`;
+ if(r.game==='hallucination-hunt'){
+  const a=postTotals(r,/(\d+)\/(\d+) defects repaired · (\d+) false flags\./);
+  if(a) outcome+=`; ${a[0]} of ${a[1]} planted defects repaired and ${a[2]} false flags`;
+ }else if(r.game==='access-denied'){
+  const a=postTotals(r,/(\d+)\/(\d+) access decisions followed policy\./);
+  if(a) outcome+=`; ${a[0]} of ${a[1]} decisions followed the fictional policy`;
+ }
+ return outcome;
+}
 export function templates(name,r,p){
-  const s=postContext(r),writer=POST_COPY[r.game];
-  const bodies=writer?writer(r,s):[`${name}: ${s.points}. ${s.n} rounds completed successfully.\n${s.grid}\nTry the same challenge.`,`${name} prompted me to examine evidence before making decisions.\nMy result: ${s.n} rounds. Explore the challenge.`];
-  const link=challengeURL(r.game,r);
-  return bodies.map((body,i)=>`${body}\n\n${i===0?'Play on STEVOX Data Ops Arcade:':'Try the same fictional challenge:'}\n${link}`);
+ const d=POST_COPY[r.game];if(!d)throw new Error('Unknown Arcade game: '+r.game);
+ const mode=r.mode==='daily'?'daily challenge':'challenge';
+ const result=performance(r),points=r.score.toLocaleString('en-CA');
+ const clean=r.correct===r.total&&r.results.every(x=>!x.mistakes);
+ const reflection=clean?'Completing every objective reinforced the importance of this practice.':d.mistake;
+ const links=`\n\nPlay the same fictional ${mode}:\n${challengeURL(r.game,r)}\n\n${d.service}\nExplore the service: ${SERVICE_URL}`;
+ const score=`${d.hook}\n\n${d.scenario}\n\nMy result in ${name} on STEVOX Data Ops Arcade: ${points} points; ${result}.\n\n${d.challenge}${links}`;
+ const lesson=`${d.lesson}\n\nI explored this problem in ${name}, a fictional simulation on STEVOX Data Ops Arcade. My run: ${result}. ${reflection}\n\n${d.takeaway}\n\n${d.question}${links}`;
+ return [score,lesson];
 }
 export async function copyText(text){try{await navigator.clipboard.writeText(text);return true;}catch{try{const el=document.createElement('textarea');el.value=text;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const ok=document.execCommand('copy');el.remove();return ok;}catch{return false;}}}
 export function openLinkedIn(url,text,status){const tab=window.open('about:blank','_blank');copyText(text).then(ok=>{status.textContent=ok?'Post copied. Paste it into LinkedIn before publishing.':'Copy the editable post manually before publishing.';if(tab){tab.opener=null;tab.location.href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url);}else{status.textContent+=' Use the LinkedIn link below.';}});}

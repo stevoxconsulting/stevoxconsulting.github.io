@@ -1,4 +1,4 @@
-import {mount} from '../engine/ops.js';import {spec,FAULTS,infer} from './scenario.js';import {btn,svg,rect,text,esc,note} from '../engine/ops-helpers.js';
+import {mount} from '../engine/ops.js?v=20261210.4';import {spec,FAULTS,infer} from './scenario.js';import {btn,svg,rect,text,esc,note} from '../engine/ops-helpers.js';
 const art=svg(`<rect x="60" y="20" width="260" height="125" rx="13" fill="#242944" stroke="#9baeff"/><path d="M85 49H290M85 77H290M85 105H215" stroke="#a6baff" stroke-width="4"/><path d="M320 74H405V35H510M405 74V135H510" stroke="#82e1cc" stroke-width="2" fill="none" stroke-dasharray="6 5"/><rect x="510" y="20" width="55" height="34" fill="#27344b" stroke="#82e1cc"/><rect x="510" y="118" width="55" height="34" fill="#422c50" stroke="#e5a2e1"/>`,'0 0 600 175','Traceable AI answer and source records');
 const init=c=>({selected:null,seen:[],marks:{},fixes:{},effort:0,page:0,tab:'claims'});
 const opts=(arr,value)=>`<option value="">Choose…</option>${arr.map(([k,l])=>`<option value="${k}" ${value===k?'selected':''}>${esc(l)}</option>`).join('')}`;

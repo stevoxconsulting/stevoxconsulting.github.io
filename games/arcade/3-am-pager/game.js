@@ -1,4 +1,4 @@
-import {mount} from '../engine/ops.js';import {spec,REPAIRS,ACTIONS} from './scenario.js';import {btn,svg,hit,rect,text,esc,note} from '../engine/ops-helpers.js';
+import {mount} from '../engine/ops.js?v=20261210.4';import {spec,REPAIRS,ACTIONS} from './scenario.js';import {btn,svg,hit,rect,text,esc,note} from '../engine/ops-helpers.js';
 const clock=n=>`${String(Math.floor((180+n)/60)).padStart(2,'0')}:${String(Math.floor((180+n)%60)).padStart(2,'0')}`;
 const art=svg(`<path d="M40 140H110L128 100L153 160L184 60L211 140H560" fill="none" stroke="#9ee7a2" stroke-width="4"/><text x="300" y="64" text-anchor="middle" style="font-size:42px;fill:#e6b94f;font-family:monospace">03:00</text>`,'0 0 600 190','Pager clock and monitor trace');
 const init=c=>({selected:null,seen:[],fixed:[],skipped:[],minutes:c.clockStart,effort:0,errors:0,msg:'Select an alert or job to inspect its log.',tab:'graph',alertPage:0,tick:0});
